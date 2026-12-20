@@ -98,6 +98,7 @@ textarea{width:100%;min-height:150px;resize:vertical}
 <div class="tab" id="t-lyrics">
 <h3>Lyrics (one line per row)</h3>
 <textarea id="lyr" placeholder="Paste your lyrics here.&#10;Each row shows on screen as one line."></textarea>
+<div class="row"><span class="note">Tip: paste LRC lyrics with [mm:ss] times and every line syncs at once.</span><button id="lrcB">Copy as LRC</button></div>
 <h3>1. Auto-detect timing (AI)</h3>
 <div class="row"><select id="aiLang" aria-label="Language"><option value="english">English</option><option value="hindi">Hindi</option><option value="auto">Auto language</option></select><select id="aiModel" aria-label="AI speed"><option value="Xenova/whisper-tiny">Fast</option><option value="Xenova/whisper-base" selected>Better</option></select><button id="aiB">Auto-detect</button></div>
 <p class="note" id="aiMsg">AI listens to the song and finds where each line starts. Then fix any line with Tap or Set.</p>
@@ -124,6 +125,7 @@ textarea{width:100%;min-height:150px;resize:vertical}
 <div class="tab" id="t-style">
 <h3>Aspect ratio</h3>
 <div class="f"><span>Frame</span><select data-k="ar"><option value="9:16">9:16 Reels, Stories</option><option value="4:5">4:5 Instagram feed</option><option value="1:1">1:1 Square</option><option value="16:9">16:9 YouTube</option><option value="2.39:1">2.39:1 Cinema wide</option></select><output></output></div>
+<label class="row"><input type="checkbox" data-k="safe" checked> Show Instagram safe zones (preview only, not in the video)</label>
 <h3>Look</h3>
 <div class="pre"><button data-p="minimal" aria-pressed="true">Minimal clean</button><button data-p="vhs" aria-pressed="false">Grunge VHS</button></div>
 <h3>Text</h3>
@@ -132,12 +134,22 @@ textarea{width:100%;min-height:150px;resize:vertical}
 <div class="f"><span>Size</span><input type="range" data-k="size" min="32" max="160" step="1"><output></output></div>
 <div class="f"><span>Colour</span><input type="color" data-k="color" style="height:40px;width:100%;background:none;border:1px solid var(--ln);border-radius:8px"><output></output></div>
 <div class="f"><span>Position</span><select data-k="pos"><option value="center">Centre</option><option value="lower">Lower</option><option value="upper">Upper</option></select><output></output></div>
-<div class="f"><span>Animation</span><select data-k="anim"><option value="fade">Fade up</option><option value="words">Word by word</option><option value="type">Typewriter</option></select><output></output></div>
+<div class="f"><span>Animation</span><select data-k="anim"><option value="fade">Fade up</option><option value="words">Word by word</option><option value="type">Typewriter</option><option value="karaoke">Karaoke (dim, then lit)</option></select><output></output></div>
+<div class="f"><span>Text backing</span><select data-k="textBg"><option value="shadow">Soft shadow</option><option value="outline">Outline</option><option value="box">Dark box</option><option value="none">None</option></select><output></output></div>
 <label class="row"><input type="checkbox" data-k="upper"> All capitals</label>
+<label class="row"><input type="checkbox" data-k="hook" checked> Bigger text on repeated lines (hook, chorus)</label>
+<div class="row"><label class="file"><button tabindex="-1">Use my own font</button><input id="fontIn" type="file" accept=".ttf,.otf,.woff,.woff2" aria-label="Upload font"></label><span class="note">TTF, OTF or WOFF file.</span></div>
+<h3>Credit text</h3>
+<input type="text" data-k="credit" placeholder="Song name - Artist" style="background:#0f0f12;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:16px;width:100%">
+<div class="f"><span>Credit place</span><select data-k="creditPos"><option value="top">Top</option><option value="bottom">Bottom</option></select><output></output></div>
+<div class="f"><span>Credit shows</span><select data-k="creditWhen"><option value="start">First 4 seconds</option><option value="always">All the time</option></select><output></output></div>
 <h3>Picture</h3>
 <div class="f"><span>Colour grade</span><select data-k="grade"><option value="none">None</option><option value="clean">Clean</option><option value="warm">Warm film</option><option value="cold">Cold</option><option value="bw">Black and white</option></select><output></output></div>
 <div class="f"><span>Darken</span><input type="range" data-k="dim" min="0" max="0.7" step="0.01"><output></output></div>
 <div class="f"><span>Grain</span><input type="range" data-k="grain" min="0" max="1" step="0.01"><output></output></div>
+<div class="f"><span>Transition</span><select data-k="trans"><option value="cut">Hard cut</option><option value="flash">White flash</option><option value="zoom">Zoom punch</option><option value="whip">Whip blur</option><option value="dip">Dip to black</option></select><output></output></div>
+<div class="f"><span>Beat shake</span><input type="range" data-k="shake" min="0" max="1" step="0.01"><output></output></div>
+<label class="row"><input type="checkbox" data-k="fade" checked> Fade in and out (picture and sound)</label>
 <label class="row"><input type="checkbox" data-k="glitch"> Glitch on each cut</label>
 <label class="row"><input type="checkbox" data-k="osd"> VHS overlay (scan lines, PLAY text, timecode)</label>
 <div class="f"><span>Bloom</span><input type="range" data-k="bloom" min="0" max="1" step="0.01"><output></output></div>
@@ -150,12 +162,14 @@ textarea{width:100%;min-height:150px;resize:vertical}
 <h3>Video file</h3>
 <div class="f"><span>Quality</span><select data-k="res"><option value="1080">1080 (best)</option><option value="720">720 (good)</option><option value="540">540 (low, fast)</option><option value="360">360 (draft, fastest)</option></select><output></output></div>
 <p class="note" id="resInfo"></p>
-<p class="note">Low and draft modes run smoothly on slow phones and make small files. Export always takes as long as the song part, because the app plays it once and records it. Keep this screen open until it ends.</p>
+<div class="f"><span>Preview</span><select data-k="prev"><option value="full">Full quality</option><option value="fast">Fast (for slow phones)</option></select><output></output></div>
+<p class="note">Export renders every frame one by one, so the video is smooth on any device. On a slow phone it takes longer than the song. Keep this screen open until it ends.</p>
 <div class="row"><button id="expB" class="pri">Export video</button><button id="expX" disabled>Cancel</button></div>
 <div class="bar"><i id="expBar"></i></div>
 <p class="note" id="expMsg">Instagram Reels take MP4 at 1080 x 1920.</p>
 <video id="outV" controls playsinline></video>
-<div class="row"><button id="saveB" style="display:none" class="pri">Save video</button></div>
+<div class="row"><button id="saveB" style="display:none" class="pri">Save video</button><button id="coverB">Save cover image</button></div>
+<p class="note">Cover image: move the playhead to a good frame first. Use it as the Reel cover.</p>
 </div>
 </section>
 </main>
@@ -174,7 +188,7 @@ const PRE={
  minimal:{style:'minimal',font:'Inter',weight:'300',size:62,color:'#ffffff',upper:false,anim:'words',dim:.22,grade:'clean',grain:.06,glitch:false,osd:false,letterbox:false,pos:'center',bloom:.15,ca:0},
  vhs:{style:'vhs',font:'VT323',weight:'400',size:96,color:'#f4f0e6',upper:true,anim:'type',dim:.14,grade:'warm',grain:.5,glitch:true,osd:true,letterbox:false,pos:'lower',bloom:.35,ca:.4}};
 const st={clips:[],song:null,songName:'',secS:0,secE:0,beats:[],beatE:[],bpm:0,down:0,on:null,fe:null,fps:86,segs:[],lines:[],lyr:'',seed:1,
- set:Object.assign({beatsPerCut:2,boost:true,lineCut:false,random:true,zoom:true,vary:true,res:1080,ar:'9:16',caBeat:true},PRE.minimal)};
+ set:Object.assign({beatsPerCut:2,boost:true,lineCut:false,random:true,zoom:true,vary:true,res:1080,ar:'9:16',caBeat:true,textBg:'shadow',hook:true,trans:'cut',shake:0,fade:true,credit:'',creditPos:'top',creditWhen:'start',safe:true,prev:'full'},PRE.minimal)};
 const CUTK=['beatsPerCut','boost','lineCut','random'];
 let DL=null;(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){}})();
 
@@ -185,24 +199,24 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(
 
 /* ---------- settings binding ---------- */
 const ctrls=[...document.querySelectorAll('[data-k]')];
-const showVal=el=>{const o=el.parentElement.querySelector('output');if(!o||el.tagName==='SELECT'||el.type==='color')return;const k=el.dataset.k,v=st.set[k];o.textContent=k==='size'?v:Math.round(v*100)+'%'};
+const showVal=el=>{if(el.type!=='range')return;const o=el.parentElement.querySelector('output');if(!o)return;const k=el.dataset.k,v=st.set[k];o.textContent=k==='size'?v:Math.round(v*100)+'%'};
 function syncInputs(){ctrls.forEach(el=>{const v=st.set[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v;showVal(el)});
  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.set.style))}
 ctrls.forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k;
  st.set[k]=el.type==='checkbox'?el.checked:(el.type==='range'||k==='beatsPerCut'||k==='res')?+el.value:el.value;
- showVal(el);if(k==='res'||k==='ar')setRes();if(k==='font')loadFont();if(CUTK.includes(k))buildCuts();redraw()}));
+ showVal(el);if(k==='res'||k==='ar'||k==='prev')setRes();if(k==='font')loadFont();if(CUTK.includes(k))buildCuts();redraw()}));
 document.querySelector('.pre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;Object.assign(st.set,PRE[b.dataset.p]);syncInputs();loadFont();redraw()};
 function loadFont(){document.fonts.load(`${st.set.weight} 40px "${st.set.font}"`).then(redraw,()=>{});document.fonts.load('40px VT323').then(redraw,()=>{})}
-function setRes(){const r=+st.set.res||1080,[a,b]=String(st.set.ar||'9:16').split(':').map(Number),ev=x=>Math.round(x/2)*2;
+function setRes(full){const r0=+st.set.res||1080,r=!full&&!hq&&!rec&&st.set.prev==='fast'?Math.min(r0,540):r0,[a,b]=String(st.set.ar||'9:16').split(':').map(Number),ev=x=>Math.round(x/2)*2;
  if(a<=b){cv.width=r;cv.height=ev(r*b/a)}else{cv.height=ev(r);cv.width=ev(r*a/b)}
  cv.classList.toggle('wide',a>=b);for(const c of[fxR,fxC])c.width=cv.width,c.height=cv.height;fxB.width=Math.ceil(cv.width/4);fxB.height=Math.ceil(cv.height/4);
- const ri=$('resInfo');if(ri)ri.textContent='Video size: '+cv.width+' x '+cv.height+(st.set.ar==='9:16'||st.set.ar==='4:5'?'. Good for Instagram.':st.set.ar==='1:1'?'. Good for Instagram feed.':'.');mkVign();redraw()}
+ const ri=$('resInfo'),vw=Math.round(cv.width*r0/r),vh=Math.round(cv.height*r0/r);if(ri)ri.textContent='Video size: '+vw+' x '+vh+(st.set.ar==='9:16'||st.set.ar==='4:5'?'. Good for Instagram.':st.set.ar==='1:1'?'. Good for Instagram feed.':'.');mkVign();redraw()}
 const fxR=document.createElement('canvas'),fxC=document.createElement('canvas'),fxB=document.createElement('canvas'),rX=fxR.getContext('2d'),cX=fxC.getContext('2d'),bX=fxB.getContext('2d');
 function chroma(W,H,o){if(o<.5)return;for(const[x,col]of[[rX,'#f00'],[cX,'#0ff']]){x.globalCompositeOperation='source-over';x.drawImage(cv,0,0);x.globalCompositeOperation='multiply';x.fillStyle=col;x.fillRect(0,0,W,H)}
  ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
  const k=H/W;ctx.drawImage(fxR,-o,-o*k,W+2*o,H+2*o*k);ctx.drawImage(fxC,o*.35,o*.35*k,W-.7*o,H-.7*o*k);ctx.globalCompositeOperation='source-over'}
-function bloom(W,H,a,s){if(a<=0)return;const w=fxB.width,h=fxB.height;bX.filter=`brightness(${.9-a*.2}) contrast(${1.8+a}) blur(${Math.max(2,10*s/4*(1+a))}px)`;bX.clearRect(0,0,w,h);bX.drawImage(cv,0,0,w,h);bX.filter='none';
- ctx.globalCompositeOperation='screen';ctx.globalAlpha=Math.min(1,a*1.1);ctx.drawImage(fxB,0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+function bloom(W,H,a,s){if(a<=0)return;const w=fxB.width,h=fxB.height;bX.filter=`brightness(.62) contrast(${3.2+a*1.5}) blur(${Math.max(2,10*s/4*(1+a))}px)`;bX.clearRect(0,0,w,h);bX.drawImage(cv,0,0,w,h);bX.filter='none';
+ ctx.globalCompositeOperation='screen';ctx.globalAlpha=Math.min(1,a*.9);ctx.drawImage(fxB,0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
 
 /* ---------- media ---------- */
 function mk(url){const v=document.createElement('video');v.src=url;v.muted=true;v.playsInline=true;v.loop=true;v.preload='auto';$('pool').appendChild(v);return v}
@@ -300,7 +314,7 @@ function activate(k,t,go){if(k<0)return;const v=el(k),w=want(k,t);
  if(go){v.play().catch(()=>{});if(cur>=0)cutAt=t}else v.pause();
  curEl=v;cur=k;const n=st.segs[k+1];if(n){const nv=el(k+1);if(nv!==v){nv.pause();nv.currentTime=n.off%(st.clips[n.c].dur||1e9)}}}
 function play(){if(!st.song||playing)return;const L=st.secE-st.secS;if(pausedT>=L-.05)pausedT=0;const A=ac();A.resume();
- src=A.createBufferSource();src.buffer=st.song;src.connect(A.destination);if(rec)src.connect(rec.dest);
+ src=A.createBufferSource();src.buffer=st.song;const gn=A.createGain();src.connect(gn);gn.connect(A.destination);if(rec)gn.connect(rec.dest);fadeGain(gn,A.currentTime,pausedT,L);
  src.start(0,st.secS+pausedT,L-pausedT);t0=A.currentTime-pausedT;playing=true;cur=-1;
  src.onended=()=>{if(playing){playing=false;pausedT=L;if(curEl)curEl.pause();cancelAnimationFrame(raf);redraw();btn();if(rec)finishRec()}};
  btn();loop()}
@@ -330,57 +344,88 @@ const scanP=(()=>{const c=document.createElement('canvas');c.width=1;c.height=6;
 let vign=null;function mkVign(){const W=cv.width,H=cv.height;vign=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.72);vign.addColorStop(0,'rgba(0,0,0,0)');vign.addColorStop(1,'rgba(0,0,0,.6)')}mkVign();
 function beatIdx(at){const b=st.beats;let lo=0,hi=b.length-1;if(hi<0||b[0]>at)return-1;while(lo<hi){const m=(lo+hi+1)>>1;if(b[m]<=at)lo=m;else hi=m-1}return lo}
 let jit=0;
-function draw(t){const W=cv.width,H=cv.height,s=Math.min(W,H)/1080,S=st.set,vhs=S.style==='vhs',at=st.secS+t;
+const FI=.6,FO=1.2;
+function fadeGain(gn,now,from,L){const g=gn.gain;if(!st.set.fade){g.value=1;return}
+ const v0=from<FI?from/FI:from>L-FO?Math.max(0,(L-from)/FO):1;g.setValueAtTime(v0,now);if(from<FI)g.linearRampToValueAtTime(1,now+FI-from);
+ const fs=L-FO-from;if(fs>0)g.setValueAtTime(1,now+fs);g.linearRampToValueAtTime(0,now+Math.max(.01,L-from))}
+function draw(t){const W=cv.width,H=cv.height,s=Math.min(W,H)/1080,S=st.set,at=st.secS+t,L=st.secE-st.secS;
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
  if(curEl&&curEl.readyState>=2)lastEl=curEl;const v=lastEl;
- const bi=beatIdx(at),since=bi>=0?at-st.beats[bi]:9;jit=playing&&since<.09?Math.random()-.5:0;
- if(v&&v.videoWidth){const g=S.vary&&cur>=0?st.segs[cur]:null,z=(S.zoom?1+.03*Math.exp(-since*7):1)*(g?g.fz:1),r=Math.max(W/v.videoWidth,H/v.videoHeight)*z,dw=v.videoWidth*r,dh=v.videoHeight*r,ex=Math.max(0,dw-W)/2,ey=Math.max(0,dh-H)/2;
-  ctx.filter=GR[S.grade]||'none';ctx.drawImage(v,(W-dw)/2+(g?g.fx*ex:0),(H-dh)/2+(g?g.fy*ey:0),dw,dh);ctx.filter='none'}
+ const bi=beatIdx(at),since=bi>=0?at-st.beats[bi]:9,live=playing||hq||!!rec;jit=live&&since<.09?Math.random()-.5:0;
+ const g0=cur>=0&&st.segs[cur]?st.segs[cur]:null,tc=g0&&cur>0?t-g0.s:9,tr=S.trans,wp=tr==='whip'&&tc>=0&&tc<.18?1-ease(tc/.18):0;
+ if(v&&v.videoWidth){const g=S.vary?g0:null;let z=(S.zoom?1+.03*Math.exp(-since*7):1)*(g?g.fz:1)*(1+.2*wp);if(tr==='zoom'&&tc>=0&&tc<.2)z*=1+.14*(1-ease(tc/.2));
+  const r=Math.max(W/v.videoWidth,H/v.videoHeight)*z,dw=v.videoWidth*r,dh=v.videoHeight*r,ex=Math.max(0,dw-W)/2,ey=Math.max(0,dh-H)/2;
+  let dx=(W-dw)/2+(g?g.fx*ex:0)+wp*ex*.9,dy=(H-dh)/2+(g?g.fy*ey:0),f=GR[S.grade]||'none';
+  if(S.shake>0&&live){const k=S.shake*22*s*Math.exp(-since*8);dx+=(Math.random()-.5)*k;dy+=(Math.random()-.5)*k}
+  if(wp>0)f=(f==='none'?'':f+' ')+`blur(${(wp*14*s).toFixed(1)}px)`;
+  ctx.filter=f;ctx.drawImage(v,dx,dy,dw,dh);ctx.filter='none'}
  else{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2a0d12');g.addColorStop(1,'#08080a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
- if(S.glitch&&t>=cutAt&&t-cutAt<.14)for(let i=0;i<7;i++){const y=Math.random()*H,h=(10+Math.random()*70)*s;ctx.drawImage(cv,0,y,W,h,(Math.random()-.5)*90*s,y,W,h)}
+ if(S.glitch&&tc>=0&&tc<.14)for(let i=0;i<7;i++){const y=Math.random()*H,h=(10+Math.random()*70)*s;ctx.drawImage(cv,0,y,W,h,(Math.random()-.5)*90*s,y,W,h)}
+ if(tr==='flash'&&tc>=0&&tc<.15){ctx.fillStyle=`rgba(255,255,255,${(.75*(1-tc/.15)).toFixed(3)})`;ctx.fillRect(0,0,W,H)}
+ if(tr==='dip'&&tc>=0&&tc<.15){ctx.fillStyle=`rgba(0,0,0,${(1-tc/.15).toFixed(3)})`;ctx.fillRect(0,0,W,H)}
  if(S.dim>0){ctx.fillStyle=`rgba(0,0,0,${S.dim})`;ctx.fillRect(0,0,W,H)}
  if(S.grain>0){const p=noise[(Math.random()*4)|0];try{p.setTransform(new DOMMatrix().translate(Math.random()*256,Math.random()*256).scale(1.6*s))}catch(e){}
   ctx.globalCompositeOperation='overlay';ctx.globalAlpha=S.grain*.55;ctx.fillStyle=p;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
  if(S.osd){ctx.globalAlpha=.25;ctx.fillStyle=scanP;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;ctx.fillStyle=vign;ctx.fillRect(0,0,W,H);osd(t,W,H,s)}
  if(S.letterbox){const b=H*.09;ctx.fillStyle='#000';ctx.fillRect(0,0,W,b);ctx.fillRect(0,H-b,W,b)}
- lyric(at,W,H,s);
+ lyric(at,W,H,s);credit(t,W,H,s);
  if(S.ca>0)chroma(W,H,S.ca*14*s*(S.caBeat?1+1.6*Math.exp(-since*10):1));
- bloom(W,H,S.bloom||0,s)}
+ bloom(W,H,S.bloom||0,s);
+ if(S.fade&&st.song){const a=Math.max(t<FI?1-t/FI:0,t>L-FO?(t-(L-FO))/FO:0);if(a>0){ctx.fillStyle=`rgba(0,0,0,${Math.min(1,a).toFixed(3)})`;ctx.fillRect(0,0,W,H)}}
+ if(S.safe&&!hq&&!rec&&S.ar==='9:16')safe(W,H)}
+function safe(W,H){const k=W/1080;ctx.save();ctx.fillStyle='rgba(255,42,61,.16)';ctx.strokeStyle='rgba(255,42,61,.8)';ctx.lineWidth=2*k;ctx.setLineDash([10*k,8*k]);
+ for(const[x,y,w,h]of[[0,0,W,H*.12],[0,H*.78,W,H*.22],[W*.87,H*.45,W*.13,H*.33]]){ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h)}
+ ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.85)';ctx.font=`600 ${26*k}px Inter, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText('Instagram covers this area',W/2,H*.06);ctx.fillText('Instagram covers this area',W*.44,H*.89);ctx.restore()}
+function credit(t,W,H,s){const S=st.set;if(!S.credit)return;let a=1;if(S.creditWhen==='start'){if(t>4)return;a=Math.min(1,t/.4,(4-t)/.5)}if(a<=0)return;
+ ctx.save();ctx.globalAlpha=a*.9;ctx.font=`600 ${30*s}px Inter, sans-serif`;try{ctx.letterSpacing=Math.round(4*s)+'px'}catch(e){}ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=12*s;ctx.fillStyle=S.color;ctx.fillText(S.credit,W/2,S.creditPos==='top'?H*(S.ar==='9:16'?.15:.08):H*(S.ar==='9:16'?.75:.92));ctx.restore()}
 function osd(t,W,H,s){ctx.font=`${50*s}px VT323, monospace`;ctx.textBaseline='alphabetic';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=4*s;ctx.fillStyle='#f2f2f2';
- ctx.textAlign='left';ctx.fillText(playing?'PLAY \u25B6':'PAUSE \u2016',64*s,120*s);
+ ctx.textAlign='left';ctx.fillText(playing||hq?'PLAY \u25B6':'PAUSE \u2016',64*s,120*s);
  const d=new Date(),mo=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()];
  ctx.fillText(`${mo}. ${d.getDate()} ${d.getFullYear()}`,64*s,H-100*s);
  ctx.textAlign='right';const tt=Math.floor(t);ctx.fillText(`SP  0:${String(Math.floor(tt/60)).padStart(2,'0')}:${String(tt%60).padStart(2,'0')}`,W-64*s,H-100*s);ctx.shadowBlur=0}
 function lineAt(at){const L=st.lines;let i=-1;for(let j=0;j<L.length;j++)if(L[j].a!=null&&L[j].a<=at)i=j;return i}
 const ease=x=>1-(1-x)**3;
+let curFs=60;
 function lyric(at,W,H,s){const S=st.set;let text,lt,dur;
  if(!st.song){text=st.lines[0]?.text||'Your words, cut on the beat';lt=9;dur=99}
  else{const i=lineAt(at);if(i<0)return;const ln=st.lines[i];let nx=Infinity;for(let j=i+1;j<st.lines.length;j++)if(st.lines[j].a!=null){nx=st.lines[j].a;break}
   dur=Math.min(nx,ln.a+7)-ln.a;lt=at-ln.a;if(lt>dur)return;text=ln.text}
  const fin=Math.min(1,lt/.18),al=Math.max(0,Math.min(fin,(dur-lt)/.2,1));if(al<=0)return;
- const txt=S.upper?text.toUpperCase():text,fs=S.size*s;
+ const hook=S.hook&&st.hookSet&&st.hookSet.has(norm(text).join(' '));
+ const txt=S.upper?text.toUpperCase():text,fs=S.size*s*(hook?1.22:1);curFs=fs;
  ctx.font=`${S.weight} ${fs}px "${S.font}", sans-serif`;ctx.textBaseline='middle';try{ctx.letterSpacing=S.style==='vhs'?'0px':Math.round(fs*.03)+'px'}catch(e){}
  const words=txt.split(/\s+/).filter(Boolean),rows=[[]];
  for(const w of words){const r=rows[rows.length-1];if(r.length&&ctx.measureText([...r,w].join(' ')).width>W*.84)rows.push([w]);else r.push(w)}
- const lh=fs*1.18,y0=(S.pos==='lower'?H*.73:S.pos==='upper'?H*.27:H*.5)-(rows.length-1)*lh/2,nW=words.length,nC=txt.length;
- const shownW=S.anim==='words'?(Math.min(dur*.7,nW*.32)>0?lt/Math.min(dur*.7,nW*.32)*nW:nW):nW;
+ const lh=fs*1.18,y0=(S.pos==='lower'?H*.71:S.pos==='upper'?H*.27:H*.5)-(rows.length-1)*lh/2,nW=words.length,nC=txt.length,ww=S.anim==='words'||S.anim==='karaoke';
+ const span=S.anim==='karaoke'?Math.min(dur*.85,nW*.4):Math.min(dur*.7,nW*.32),shownW=ww?(span>0?lt/span*nW:nW):nW;
  const shownC=S.anim==='type'?Math.floor(lt/Math.max(.01,Math.min(dur*.6,nC*.05))*nC):nC;
  const rise=S.anim==='fade'?(1-ease(fin))*16*s:0;let wi=0,ci=0;
  rows.forEach((r,ri)=>{const y=y0+ri*lh+rise,full=r.join(' '),tw=ctx.measureText(full).width;
+  if(S.textBg==='box'){ctx.save();ctx.globalAlpha=al*.62;ctx.fillStyle='#000';const px=fs*.32,bx=W/2-tw/2-px,by=y-lh*.5,bw=tw+2*px,bh=lh*.98;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,bw,bh,fs*.14);else ctx.rect(bx,by,bw,bh);ctx.fill();ctx.restore()}
   if(S.anim==='words'){ctx.textAlign='left';let x=W/2-tw/2;r.forEach(w=>{const a=Math.max(0,Math.min(1,shownW-wi));if(a>0)put(w,x,y+(1-a)*12*s,al*a,s);x+=ctx.measureText(w+' ').width;wi++})}
+  else if(S.anim==='karaoke'){ctx.textAlign='left';let x=W/2-tw/2;r.forEach(w=>{const a=Math.max(0,Math.min(1,shownW-wi));put(w,x,y,al*(.32+.68*a),s);x+=ctx.measureText(w+' ').width;wi++})}
   else if(S.anim==='type'){ctx.textAlign='left';const part=full.slice(0,Math.max(0,shownC-ci));ci+=full.length+1;if(part)put(part,W/2-tw/2,y,al,s)}
   else{ctx.textAlign='center';put(full,W/2,y,al,s)}});
  try{ctx.letterSpacing='0px'}catch(e){}}
 function put(str,x,y,a,s){const S=st.set;ctx.globalAlpha=a;
- if(S.style==='vhs'){const o=(4+jit*6)*s;ctx.globalCompositeOperation='screen';ctx.fillStyle='rgba(255,0,60,.85)';ctx.fillText(str,x-o,y);ctx.fillStyle='rgba(0,220,255,.85)';ctx.fillText(str,x+o,y);
-  ctx.globalCompositeOperation='source-over';ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=6*s}
- else{ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=26*s}
+ if(S.style==='vhs'){const o=(4+jit*6)*s;ctx.globalCompositeOperation='screen';ctx.fillStyle='rgba(255,0,60,.85)';ctx.fillText(str,x-o,y);ctx.fillStyle='rgba(0,220,255,.85)';ctx.fillText(str,x+o,y);ctx.globalCompositeOperation='source-over'}
+ if(S.textBg==='outline'){ctx.lineJoin='round';ctx.lineWidth=curFs*.09;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(str,x,y)}
+ else if(S.textBg==='shadow'){ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=(S.style==='vhs'?8:26)*s}
  ctx.fillStyle=S.color;ctx.fillText(str,x,y);ctx.shadowBlur=0;ctx.globalAlpha=1}
 
 /* ---------- lyrics ---------- */
-function parse(){const old=st.lines;st.lyr=$('lyr').value;
- st.lines=st.lyr.split('\n').map(x=>x.trim()).filter(x=>x&&!/^\[.*\]$/.test(x)).map((text,i)=>({text,a:old[i]?old[i].a:null}));
- renderLines();after()}
+function parse(){const old=st.lines;st.lyr=$('lyr').value;const out=[];let lrc=false;
+ st.lyr.split('\n').forEach(raw=>{const x=raw.trim();if(!x)return;const ts=[...x.matchAll(/\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]/g)];
+  if(ts.length){const text=x.replace(/\[[^\]]*\]/g,'').trim();if(!text)return;lrc=true;ts.forEach(m=>out.push({text,a:+m[1]*60+parseFloat(m[2].replace(':','.')),l:1}));return}
+  if(/^\[.*\]$/.test(x))return;out.push({text:x,a:null})});
+ if(lrc)out.sort((p,q)=>(p.a??1e9)-(q.a??1e9));
+ st.lines=out.map((l,i)=>({text:l.text,a:l.l?l.a:(!lrc&&old[i]?old[i].a:null)}));
+ const c={};st.lines.forEach(l=>{const k=norm(l.text).join(' ');if(k)c[k]=(c[k]||0)+1});st.hookSet=new Set(Object.keys(c).filter(k=>c[k]>1));
+ renderLines();after();if(lrc)say('LRC times loaded for '+st.lines.length+' lines.')}
+$('lrcB').onclick=async()=>{const t=st.lines.filter(l=>l.a!=null).map(l=>{const m=Math.floor(l.a/60),x=l.a-m*60;return`[${String(m).padStart(2,'0')}:${x<10?'0':''}${x.toFixed(2)}]${l.text}`}).join('\n');
+ if(!t)return say('No line times yet.');try{await navigator.clipboard.writeText(t);say('LRC copied. Paste it in a note to keep your sync.')}catch(e){say('Copy was blocked. Select the lines by hand.')}};
 let pt=0;$('lyr').addEventListener('input',()=>{clearTimeout(pt);pt=setTimeout(parse,350)});
 function renderLines(){if(!st.lines.length){$('lines').innerHTML='<p class="note">Paste lyrics to see lines here.</p>';return}
  $('lines').innerHTML=st.lines.map((l,i)=>`<div class="it"><button class="tmb${l.a==null?' none':''}" data-a="seek" data-i="${i}">${l.a==null?'--:--':fmt(Math.max(0,l.a-st.secS))}</button><span>${esc(l.text)}</span><button data-a="set" data-i="${i}">Set</button><button data-a="m" data-i="${i}" aria-label="Earlier">−</button><button data-a="p" data-i="${i}" aria-label="Later">+</button></div>`).join('');actLine=-2}
@@ -399,11 +444,12 @@ $('tapUndo').onclick=()=>{if(tapI>0){tapI--;st.lines[tapI].a=null;nextL();render
 $('tapStop').onclick=()=>{tapOn=false;pause();$('pad').classList.remove('on')};
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  if(e.code==='Space'){e.preventDefault();if(tapOn)tap();else if(!rec)playing?pause():play()}
- else if(e.code==='Backspace'&&tapOn){e.preventDefault();$('tapUndo').click()}});
+ else if(e.code==='Backspace'&&tapOn){e.preventDefault();$('tapUndo').click()}
+ else if((e.code==='ArrowLeft'||e.code==='ArrowRight')&&!rec&&!hq){e.preventDefault();seek(Math.max(0,Math.min(st.secE-st.secS,nowT()+(e.code==='ArrowLeft'?-2:2))))}});
 /* AI */
 const aiMsg=m=>$('aiMsg').textContent=m;
 async function pcm16(){const L=st.secE-st.secS,oc=new OfflineAudioContext(1,Math.ceil(L*16000),16000),s=oc.createBufferSource();s.buffer=st.song;s.connect(oc.destination);s.start(0,st.secS,L);return(await oc.startRendering()).getChannelData(0)}
-const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}\s']/gu,'').split(/\s+/).filter(Boolean);
+var norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}\s']/gu,'').split(/\s+/).filter(Boolean);
 $('aiB').onclick=async()=>{if(!st.song)return aiMsg('Add a song first.');const b=$('aiB');b.disabled=true;pause();aiMsg('Loading the AI model. First time can take a minute.');
  try{const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');T.env.allowLocalModels=false;
   const asr=await T.pipeline('automatic-speech-recognition',$('aiModel').value,{progress_callback:p=>{if(p.status==='progress'&&p.total)aiMsg(`Downloading model: ${Math.round(p.loaded/1e6)} of ${Math.round(p.total/1e6)} MB`)}});
@@ -428,26 +474,68 @@ function spread(){const L=st.lines,n=L.length;if(!n)return;const D=st.secE-st.se
 /* ---------- export ---------- */
 let outBlob=null,outName='';
 const expMsg=m=>$('expMsg').textContent=m;
+let hq=false,hqCancel=false;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function loadMuxer(){return window.Mp4Muxer?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js';x.onload=ok;x.onerror=()=>no(new Error('could not load the MP4 writer'));document.head.appendChild(x)})}
+function seekTo(v,w){return new Promise(r=>{if(Math.abs(v.currentTime-w)<.002&&v.readyState>=2)return r();const to=setTimeout(r,3000);v.addEventListener('seeked',()=>{clearTimeout(to);r()},{once:true});v.currentTime=w})}
+function nextFrame(v,ms){return new Promise(r=>{let done=false;const to=setTimeout(()=>{done=true;r(null)},ms);v.requestVideoFrameCallback((n,m)=>{if(done)return;clearTimeout(to);r(m.mediaTime)})})}
+async function exportHQ(onP){await loadMuxer();hq=true;setRes(true);const W=cv.width,H=cv.height,fps=+st.set.res<=540?24:30,L=st.secE-st.secS,N=Math.ceil(L*fps);
+ const br=({1080:16e6,720:8e6,540:4e6,360:2e6})[+st.set.res]||8e6;let vc=null;
+ for(const c of['avc1.640034','avc1.640028','avc1.4d0034','avc1.4d0028','avc1.42003e','avc1.42001f']){const q=await VideoEncoder.isConfigSupported({codec:c,width:W,height:H,bitrate:br,framerate:fps}).catch(()=>({}));if(q.supported){vc=c;break}}
+ if(!vc)throw new Error('no H.264 encoder');
+ const sr=st.song.sampleRate===44100?44100:48000,ach=Math.min(2,st.song.numberOfChannels);
+ if(!(await AudioEncoder.isConfigSupported({codec:'mp4a.40.2',sampleRate:sr,numberOfChannels:ach,bitrate:192000}).catch(()=>({}))).supported)throw new Error('no AAC audio encoder');
+ const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:fps},audio:{codec:'aac',numberOfChannels:ach,sampleRate:sr},fastStart:'in-memory',firstTimestampBehavior:'offset'});
+ let err=null;const ve=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});ve.configure({codec:vc,width:W,height:H,bitrate:br,framerate:fps,latencyMode:'quality',avc:{format:'avc'}});
+ const ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>err=e});ae.configure({codec:'mp4a.40.2',sampleRate:sr,numberOfChannels:ach,bitrate:192000});
+ const oc=new OfflineAudioContext(ach,Math.ceil(L*sr),sr),so=oc.createBufferSource(),og=oc.createGain();so.buffer=st.song;so.connect(og);og.connect(oc.destination);fadeGain(og,0,0,L);so.start(0,st.secS,L);const ab=await oc.startRendering();
+ for(let i=0;i<ab.length;i+=1024){const n=Math.min(1024,ab.length-i),dt=new Float32Array(n*ach);for(let c=0;c<ach;c++)dt.set(ab.getChannelData(c).subarray(i,i+n),c*n);
+  const ad=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:n,numberOfChannels:ach,timestamp:Math.round(i/sr*1e6),data:dt});ae.encode(ad);ad.close()}
+ hq=true;hqCancel=false;let f=0,avg=40;
+ const emit=async t=>{const t1=performance.now();draw(t);const vf=new VideoFrame(cv,{timestamp:Math.round(t*1e6),duration:Math.round(1e6/fps)});ve.encode(vf,{keyFrame:f%(fps*2)===0});vf.close();f++;
+  while(ve.encodeQueueSize>6)await sleep(4);avg=avg*.9+(performance.now()-t1)*.1;onP(f/N);if(err)throw err};
+ try{for(let k=0;k<st.segs.length&&!hqCancel;k++){const g=st.segs[k],v=el(k),d=st.clips[g.c].dur||1e9,fe=k===st.segs.length-1?N:Math.min(N,Math.round(g.e*fps));if(f>=fe)continue;
+  if(curEl&&curEl!==v)curEl.pause();curEl=v;cur=k;cutAt=k>0?g.s:-9;const w0=want(k,f/fps);await seekTo(v,w0);lastEl=v;
+  if(!v.requestVideoFrameCallback){while(f<fe&&!hqCancel){await seekTo(v,want(k,f/fps));await emit(f/fps)}continue}
+  v.playbackRate=Math.max(.15,Math.min(1,1000/(fps*avg*1.3)));let acc=0,lastM=w0;await emit(f/fps);v.play().catch(()=>{});
+  while(f<fe&&!hqCancel){const m=await nextFrame(v,1500);if(m==null){await emit(f/fps);continue}
+   if(m<lastM-.5)acc+=d;lastM=m;const tm=g.s+(m+acc-g.off);while(f<fe&&f/fps<=tm+.5/fps&&!hqCancel)await emit(f/fps)}
+  v.pause();v.playbackRate=1}}finally{hq=false;setRes()}
+ if(hqCancel){try{ve.close();ae.close()}catch(e){}return null}
+ await ve.flush();await ae.flush();mux.finalize();return new Blob([mux.target.buffer],{type:'video/mp4'})}
+function showOut(blob,ext){outBlob=blob;outName=(st.songName.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} _-]/gu,'')||'lyric video')+' reel.'+ext;
+ const v=$('outV');v.src=URL.createObjectURL(outBlob);v.style.display='block';$('saveB').style.display='';$('saveB').textContent=`Save video (${(outBlob.size/1e6).toFixed(1)} MB)`}
 $('expB').onclick=async()=>{if(!st.song||!st.segs.length)return expMsg('Add clips and a song first.');
+ if(window.VideoEncoder&&window.AudioEncoder&&window.VideoFrame){tapOn=false;$('pad').classList.remove('on');pause();
+  $('expB').disabled=true;$('expX').disabled=false;$('saveB').style.display='none';$('outV').style.display='none';expMsg('Rendering every frame in high quality. Keep this screen open.');
+  try{const b=await exportHQ(p=>$('expBar').style.width=(p*100).toFixed(1)+'%');$('expBar').style.width='0%';$('expB').disabled=false;$('expX').disabled=true;seek(0);
+   if(!b)return expMsg('Export cancelled.');showOut(b,'mp4');return expMsg('Done: smooth, full frame rate, high bitrate MP4. Check it below, then save it.')}
+  catch(e){hq=false;setRes();$('expB').disabled=false;$('expX').disabled=true;$('expBar').style.width='0%';expMsg('High quality export could not run here ('+(e&&e.message||e)+'). Using real-time export.');await sleep(1200)}}
+ exportRT()};
+async function exportRT(){
  if(!window.MediaRecorder||!cv.captureStream)return expMsg('This browser cannot record video. Use Chrome.');
  const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
  if(!mime)return expMsg('This browser cannot record video. Use Chrome.');
  tapOn=false;$('pad').classList.remove('on');pause();seek(0);await new Promise(r=>setTimeout(r,400));
- const A=ac();await A.resume();const dest=A.createMediaStreamDestination(),fp=+st.set.res<=540?24:30,vs=cv.captureStream(fp);
+ setRes(true);const A=ac();await A.resume();const dest=A.createMediaStreamDestination(),fp=+st.set.res<=540?24:30,vs=cv.captureStream(fp);
  const mr=new MediaRecorder(new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]),{mimeType:mime,videoBitsPerSecond:({1080:10e6,720:6e6,540:3e6,360:1.5e6})[+st.set.res]||6e6,audioBitsPerSecond:+st.set.res<=540?128e3:192e3});
  rec={dest,mr,parts:[],mime,cancel:false};mr.ondataavailable=e=>{if(e.data.size)rec?.parts.push(e.data)};const R=rec;mr.onstop=()=>done(R);
  mr.start(500);$('expB').disabled=true;$('expX').disabled=false;$('saveB').style.display='none';$('outV').style.display='none';expMsg('Recording. Keep this screen open.');play()};
-function finishRec(){const r=rec;rec=null;$('expB').disabled=false;$('expX').disabled=true;try{r.mr.stop()}catch(e){}}
+function finishRec(){const r=rec;rec=null;setRes();$('expB').disabled=false;$('expX').disabled=true;try{r.mr.stop()}catch(e){}}
 function done(r){$('expBar').style.width='0%';if(r.cancel)return expMsg('Export cancelled.');
- outBlob=new Blob(r.parts,{type:r.mime.split(';')[0]});const ext=r.mime.includes('mp4')?'mp4':'webm';
- outName=(st.songName.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} _-]/gu,'')||'lyric video')+' reel.'+ext;
- const v=$('outV');v.src=URL.createObjectURL(outBlob);v.style.display='block';$('saveB').style.display='';$('saveB').textContent=`Save video (${(outBlob.size/1e6).toFixed(1)} MB)`;
+ const ext=r.mime.includes('mp4')?'mp4':'webm';showOut(new Blob(r.parts,{type:r.mime.split(';')[0]}),ext);
  expMsg(ext==='mp4'?'Done. Check it below, then save it.':'Done, but this browser made WebM. Instagram needs MP4: export again in Chrome on PC or Android.')}
-$('expX').onclick=()=>{if(rec){rec.cancel=true;pause()}};
-$('saveB').onclick=async()=>{if(!outBlob)return;
- if(DL){try{await DL.save({filename:outName,data:outBlob});return expMsg('Saved.')}catch(e){if(/abort|declin|cancel|denied/i.test((e&&(e.name+' '+e.message))||''))return expMsg('Save cancelled.')}}
- const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=outName;document.body.appendChild(a);a.click();a.remove();expMsg('Saving started.')};
+$('expX').onclick=()=>{if(hq)hqCancel=true;if(rec){rec.cancel=true;pause()}};
+async function saveBlob(blob,name){if(DL){try{await DL.save({filename:name,data:blob});return'Saved.'}catch(e){if(/abort|declin|cancel|denied/i.test((e&&(e.name+' '+e.message))||''))return'Save cancelled.'}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return'Saving started.'}
+$('saveB').onclick=async()=>{if(outBlob)expMsg(await saveBlob(outBlob,outName))};
+$('coverB').onclick=async()=>{if(playing)pause();const sf=st.set.safe,fd=st.set.fade;st.set.safe=false;st.set.fade=false;setRes(true);draw(pausedT);
+ const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95));st.set.safe=sf;st.set.fade=fd;setRes();if(!b)return expMsg('Could not make the image.');
+ expMsg(await saveBlob(b,(st.songName.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} _-]/gu,'')||'lyric video')+' cover.jpg'))};
 
+$('fontIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const ff=new FontFace('MyFont',await f.arrayBuffer());await ff.load();document.fonts.add(ff);const sel=document.querySelector('[data-k=font]');let o=sel.querySelector('option[value=MyFont]');
+  if(!o){o=document.createElement('option');o.value='MyFont';sel.appendChild(o)}o.textContent='My font: '+f.name.replace(/\.[^.]+$/,'');st.set.font='MyFont';sel.value='MyFont';redraw();say('Font added.')}
+ catch(err){say('Could not read this font file.')}};
 /* ---------- memory ---------- */
 let restoreBpm=0;const key=()=>'cutline:'+st.songName+':'+(st.song?st.song.duration.toFixed(1):'');
 function save(){if(!st.song)return;try{localStorage.setItem(key(),JSON.stringify({lyr:st.lyr,a:st.lines.map(l=>l.a),s:st.secS,e:st.secE,bpm:st.bpm}))}catch(e){}}
